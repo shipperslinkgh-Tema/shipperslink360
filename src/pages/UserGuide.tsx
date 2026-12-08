@@ -8,6 +8,7 @@ import {
   BookOpen, Search, Users, FileText, Ship, DollarSign, Truck, UserCircle,
   Workflow, AlertTriangle, CheckCircle2, Lightbulb, Smartphone, Shield,
   LayoutDashboard, Upload, Receipt, MapPin, CalendarClock,
+  FolderOpen, Copy,
 } from "lucide-react";
 
 type Section = {
@@ -410,6 +411,57 @@ const sections: Section[] = [
           Free days end is calculated from the ETA you enter. If the ETA or free days are wrong, the
           countdown and the "expiring" warning will be wrong too.
         </Warn>
+      </div>
+    ),
+  },
+  {
+    id: "office-files",
+    group: "Modules",
+    title: "4.13 Office Files — Consignment Archive",
+    icon: FolderOpen,
+    keywords: "office files archive folder consignment declaration terminal bill of lading receipts pdf",
+    body: (
+      <div className="space-y-3 text-sm">
+        <p>Every consignment gets its own <strong>folder</strong> in <strong>Office Files</strong>. Any staff member can create one.</p>
+        <ol className="space-y-1">
+          <Step n={1}>Open <strong>Office Files</strong> and click <strong>New Consignment</strong>.</Step>
+          <Step n={2}>Enter client, BL/AWB, <strong>Declaration Number</strong> and <strong>Terminal</strong>.</Step>
+          <Step n={3}>Open the folder and upload: Bill of Lading, Customs Declaration, Shipping Line Invoices &amp; Receipts, Terminal Invoices &amp; Receipts.</Step>
+        </ol>
+        <p>Each folder card shows the reference, Sea/Air, client, BL, declaration, terminal and number of documents. Search works on declaration number and terminal too.</p>
+        <Warn>Folders marked <strong>Locked</strong> (Completed) are read-only.</Warn>
+      </div>
+    ),
+  },
+  {
+    id: "shipment-picker",
+    group: "Modules",
+    title: "4.14 Fill From Existing Shipment",
+    icon: Copy,
+    keywords: "auto fill picker shipment bl duplicate data entry invoice trip",
+    body: (
+      <div className="space-y-3 text-sm">
+        <p>To avoid typing the same details twice, these forms have a <strong>Fill from existing shipment</strong> box:</p>
+        <ul className="space-y-1">
+          <li>• <strong>Shipping Lines upload</strong> — BL, container, ETA, free days, shipping line.</li>
+          <li>• <strong>New invoice</strong> and <strong>Pro-forma invoice</strong> — customer, shipment and job reference.</li>
+          <li>• <strong>New trip</strong> — shipment and container details.</li>
+        </ul>
+        <Tip>Filled details can still be edited. If the client name doesn't match a saved customer, address and phone stay blank.</Tip>
+        <p><strong>Shipments</strong> is now one menu entry for sea and air — use the filter on the page to switch.</p>
+      </div>
+    ),
+  },
+  {
+    id: "payment-mode",
+    group: "Modules",
+    title: "4.15 Voucher Payment Mode",
+    icon: Copy,
+    keywords: "payment mode voucher bank transfer mobile money cash cheque petty",
+    body: (
+      <div className="space-y-3 text-sm">
+        <p>On expense vouchers, tap one of <strong>Bank Transfer</strong>, <strong>Mobile Money</strong>, <strong>Cash</strong> or <strong>Bank Cheque</strong>. The chosen one turns blue.</p>
+        <Tip>Petty cash vouchers are always Cash — the other buttons are greyed out.</Tip>
       </div>
     ),
   },
