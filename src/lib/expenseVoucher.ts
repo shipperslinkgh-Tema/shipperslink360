@@ -43,31 +43,51 @@ export function amountInWords(amount: number): string {
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const money = (n: number) => (n ? n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
 
-/** Opens a print-ready SLAC expense voucher matching the company hard copy. */
+/** Opens a print-ready SLAC expense voucher on A6 paper (105 x 148 mm), matching the company hard copy. */
 export function printExpenseVoucher(v: any, names: { preparedBy?: string; checkedBy?: string } = {}) {
   const items: ExpenseItem[] = v.items ?? [];
   const rows = [...items, ...Array(Math.max(0, 6 - items.length)).fill(null)];
   const box = (on: boolean, label: string) => `<span class="cb"><i>${on ? "✓" : ""}</i>${label}</span>`;
   const html = `<!doctype html><html><head><title>${esc(v.voucher_no ?? "Expense Voucher")}</title><style>
-@page{size:A4;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Arial,sans-serif;font-size:10.5px;color:#111;margin:0}
-.top{background:#1f2f6b;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #c9a24a}
-.top .l{display:flex;gap:12px;align-items:center}.top img{height:46px;background:#fff;border-radius:4px;padding:2px}.top h1{margin:0;font-size:15px}.top p{margin:2px 0 0;font-size:9.5px}
-.top h2{margin:0;color:#e0b65a;font-size:18px;text-align:right}.top small{display:block;text-align:right;font-size:9px}
-.sec{padding:8px 16px;border-bottom:1px solid #ddd}.row{display:flex;gap:20px;align-items:flex-end}.f{display:flex;gap:6px;flex:1}.f b{white-space:nowrap;color:#1f2f6b}.f span{flex:1;border-bottom:1px solid #555;min-height:13px}
-.cb{display:inline-flex;align-items:center;gap:4px;margin-right:14px}.cb i{width:12px;height:12px;border:1px solid #333;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px}
-.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px}
-table{width:100%;border-collapse:collapse}th{background:#1f2f6b;color:#fff;padding:6px}td{border-bottom:1px solid #ddd;padding:5px 8px;height:22px}td.n{text-align:right}
-.tot{display:flex;background:#1f2f6b;color:#fff;font-weight:bold}.tot div{padding:8px 16px;flex:1}.tot .a{background:#c9a24a;color:#111;flex:0 0 160px;text-align:right}
-.sig{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:34px 16px 8px}.sig div{border-top:1px solid #333;text-align:center;padding-top:3px;font-weight:bold;color:#1f2f6b}.sig small{display:block;font-weight:normal;color:#555;font-size:8.5px}.sig em{display:block;font-style:normal;color:#111;font-weight:normal;margin-top:-30px;margin-bottom:18px;min-height:12px}
-.foot{background:#1f2f6b;color:#fff;font-size:8.5px;text-align:center;padding:5px}
+@page{size:A6;margin:4mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:Arial,sans-serif;font-size:6.5px;color:#111;margin:0}
+.top{background:#1f2f6b;color:#fff;padding:5px 7px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #c9a24a;gap:6px}
+.top .l{display:flex;gap:5px;align-items:center;min-width:0}
+.top img{height:22px;flex:0 0 auto;background:#fff;border-radius:2px;padding:1px}
+.top h1{margin:0;font-size:8.5px;line-height:1.15}
+.top p{margin:1px 0 0;font-size:5px;line-height:1.2}
+.top h2{margin:0;color:#e0b65a;font-size:11px;text-align:right;white-space:nowrap}
+.top small{display:block;text-align:right;font-size:4.5px}
+.sec{padding:3px 7px;border-bottom:1px solid #ddd}
+.row{display:flex;gap:8px;align-items:flex-end}
+.f{display:flex;gap:3px;flex:1;min-width:0}
+.f b{white-space:nowrap;color:#1f2f6b}
+.f span{flex:1;border-bottom:1px solid #555;min-height:8px;overflow:hidden}
+.cb{display:inline-flex;align-items:center;gap:2px;margin-right:5px;white-space:nowrap}
+.cb i{width:7px;height:7px;flex:0 0 auto;border:1px solid #333;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:6px;line-height:1}
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px 6px;margin-top:2px}
+table{width:100%;border-collapse:collapse}
+th{background:#1f2f6b;color:#fff;padding:2px 3px;font-size:6px;text-align:left}
+td{border-bottom:1px solid #ddd;padding:1px 3px;height:11px;font-size:6.5px}
+td.n{text-align:right}
+.tot{display:flex;background:#1f2f6b;color:#fff;font-weight:bold}
+.tot div{padding:3px 7px;flex:1;font-size:7px}
+.tot .a{background:#c9a24a;color:#111;flex:0 0 80px;text-align:right}
+.sig{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:14px 7px 3px}
+.sig div{border-top:1px solid #333;text-align:center;padding-top:2px;font-weight:bold;color:#1f2f6b;font-size:6px}
+.sig small{display:block;font-weight:normal;color:#555;font-size:4.5px;line-height:1.2}
+.sig em{display:block;font-style:normal;color:#111;font-weight:normal;margin-top:-12px;margin-bottom:6px;min-height:5px}
+.foot{background:#1f2f6b;color:#fff;font-size:4.5px;text-align:center;padding:2px 4px;line-height:1.3}
 </style></head><body>
 <div class="top"><div class="l"><img src="${logo}"/><div><h1>SHIPPERS LINK AGENCIES CO., LTD</h1><p>Consolidation | Clearing | Forwarding | Warehousing | Trucking</p><p>Tema Port, Ghana &nbsp; Tel: 0209116560 | 0245525968</p></div></div>
 <div>${v.voucher_type === "petty_cash" ? "<h2>PETTY CASH VOUCHER</h2><small>Petty Cash Disbursement</small>" : "<h2>EXPENSE VOUCHER</h2><small>Operational &amp; Office Expense Disbursement</small>"}</div></div>
-<div class="sec row"><div class="f"><b>Voucher No:</b><span>${esc(v.voucher_no)}</span></div><div class="f"><b>Date:</b><span>${esc(v.voucher_date)}</span></div><div class="f"><b>File / Job Ref:</b><span>${esc(v.job_ref)}</span></div></div>
-<div class="sec"><div class="row"><div class="f"><b>Paid To:</b><span>${esc(v.paid_to)}</span></div><div><b style="color:#1f2f6b">Payment:</b> ${PAYMENT_METHODS.map((p) => box(v.payment_method === p.value, p.label)).join("")}</div></div>
-<div class="row" style="margin-top:6px"><div class="f"><b>Account / Mobile Money No:</b><span>${esc(v.account_no)}</span></div></div></div>
+<div class="sec row"><div class="f"><b>Voucher No:</b><span>${esc(v.voucher_no)}</span></div><div class="f"><b>Date:</b><span>${esc(v.voucher_date)}</span></div></div>
+<div class="sec row"><div class="f"><b>File / Job Ref:</b><span>${esc(v.job_ref)}</span></div></div>
+<div class="sec"><div class="row"><div class="f"><b>Paid To:</b><span>${esc(v.paid_to)}</span></div></div>
+<div class="row" style="margin-top:2px"><b style="color:#1f2f6b">Payment:</b>&nbsp;${PAYMENT_METHODS.map((p) => box(v.payment_method === p.value, p.label)).join("")}</div>
+<div class="row" style="margin-top:2px"><div class="f"><b>Account / Mobile Money No:</b><span>${esc(v.account_no)}</span></div></div></div>
 <div class="sec"><b style="color:#1f2f6b">Expense Category:</b><div class="cats">${EXPENSE_CATEGORIES.map((c) => box(v.category === c.value, c.label + (c.value === "other" && v.category_other ? `: ${esc(v.category_other)}` : ""))).join("")}</div>
-<div class="f" style="margin-top:6px"><b>Description / Particulars:</b><span>${esc(v.description)}</span></div></div>
+<div class="f" style="margin-top:2px"><b>Description / Particulars:</b><span>${esc(v.description)}</span></div></div>
 <table><thead><tr><th>Item Description</th><th style="width:30%">Invoice / Ref No.</th><th style="width:20%">Amount (GHS)</th></tr></thead><tbody>
 ${rows.map((r) => `<tr><td>${esc(r?.description)}</td><td>${esc(r?.ref)}</td><td class="n">${r ? money(Number(r.amount)) : ""}</td></tr>`).join("")}</tbody></table>
 <div class="tot"><div>TOTAL AMOUNT (GHS)</div><div class="a">${money(Number(v.total_amount))}</div></div>
