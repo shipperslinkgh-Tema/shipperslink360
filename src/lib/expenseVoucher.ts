@@ -43,41 +43,41 @@ export function amountInWords(amount: number): string {
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const money = (n: number) => (n ? n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
 
-/** Opens a print-ready SLAC expense voucher on A6 paper (105 x 148 mm), matching the company hard copy. */
+/** Opens a print-ready SLAC expense voucher on A5 paper (148 x 210 mm), matching the company hard copy. */
 export function printExpenseVoucher(v: any, names: { preparedBy?: string; checkedBy?: string } = {}) {
   const items: ExpenseItem[] = v.items ?? [];
   const rows = [...items, ...Array(Math.max(0, 6 - items.length)).fill(null)];
   const box = (on: boolean, label: string) => `<span class="cb"><i>${on ? "✓" : ""}</i>${label}</span>`;
   const html = `<!doctype html><html><head><title>${esc(v.voucher_no ?? "Expense Voucher")}</title><style>
-@page{size:105mm 148mm;margin:4mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-family:Arial,sans-serif;font-size:6.5px;color:#111;margin:0}
-.top{background:#1f2f6b;color:#fff;padding:5px 7px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #c9a24a;gap:6px}
-.top .l{display:flex;gap:5px;align-items:center;min-width:0}
-.top img{height:22px;flex:0 0 auto;background:#fff;border-radius:2px;padding:1px}
-.top h1{margin:0;font-size:8.5px;line-height:1.15}
-.top p{margin:1px 0 0;font-size:5px;line-height:1.2}
-.top h2{margin:0;color:#e0b65a;font-size:11px;text-align:right;white-space:nowrap}
-.top small{display:block;text-align:right;font-size:4.5px}
-.sec{padding:3px 7px;border-bottom:1px solid #ddd}
-.row{display:flex;gap:8px;align-items:flex-end}
-.f{display:flex;gap:3px;flex:1;min-width:0}
+@page{size:148mm 210mm;margin:6mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:Arial,sans-serif;font-size:9.75px;color:#111;margin:0}
+.top{background:#1f2f6b;color:#fff;padding:7.5px 10.5px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #c9a24a;gap:9px}
+.top .l{display:flex;gap:7.5px;align-items:center;min-width:0}
+.top img{height:33px;flex:0 0 auto;background:#fff;border-radius:3px;padding:1.5px}
+.top h1{margin:0;font-size:12.75px;line-height:1.15}
+.top p{margin:1.5px 0 0;font-size:7.5px;line-height:1.2}
+.top h2{margin:0;color:#e0b65a;font-size:16.5px;text-align:right;white-space:nowrap}
+.top small{display:block;text-align:right;font-size:6.75px}
+.sec{padding:4.5px 10.5px;border-bottom:1.5px solid #ddd}
+.row{display:flex;gap:12px;align-items:flex-end}
+.f{display:flex;gap:4.5px;flex:1;min-width:0}
 .f b{white-space:nowrap;color:#1f2f6b}
-.f span{flex:1;border-bottom:1px solid #555;min-height:8px;overflow:hidden}
-.cb{display:inline-flex;align-items:center;gap:2px;margin-right:5px;white-space:nowrap}
-.cb i{width:7px;height:7px;flex:0 0 auto;border:1px solid #333;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:6px;line-height:1}
-.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px 6px;margin-top:2px}
+.f span{flex:1;border-bottom:1.5px solid #555;min-height:12px;overflow:hidden}
+.cb{display:inline-flex;align-items:center;gap:3px;margin-right:7.5px;white-space:nowrap}
+.cb i{width:10.5px;height:10.5px;flex:0 0 auto;border:1.5px solid #333;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;line-height:1}
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5px 9px;margin-top:3px}
 table{width:100%;border-collapse:collapse}
-th{background:#1f2f6b;color:#fff;padding:2px 3px;font-size:6px;text-align:left}
-td{border-bottom:1px solid #ddd;padding:1px 3px;height:11px;font-size:6.5px}
+th{background:#1f2f6b;color:#fff;padding:3px 4.5px;font-size:9px;text-align:left}
+td{border-bottom:1.5px solid #ddd;padding:1.5px 4.5px;height:16.5px;font-size:9.75px}
 td.n{text-align:right}
 .tot{display:flex;background:#1f2f6b;color:#fff;font-weight:bold}
-.tot div{padding:3px 7px;flex:1;font-size:7px}
-.tot .a{background:#c9a24a;color:#111;flex:0 0 80px;text-align:right}
-.sig{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:14px 7px 3px}
-.sig div{border-top:1px solid #333;text-align:center;padding-top:2px;font-weight:bold;color:#1f2f6b;font-size:6px}
-.sig small{display:block;font-weight:normal;color:#555;font-size:4.5px;line-height:1.2}
-.sig em{display:block;font-style:normal;color:#111;font-weight:normal;margin-top:-12px;margin-bottom:6px;min-height:5px}
-.foot{background:#1f2f6b;color:#fff;font-size:4.5px;text-align:center;padding:2px 4px;line-height:1.3}
+.tot div{padding:4.5px 10.5px;flex:1;font-size:10.5px}
+.tot .a{background:#c9a24a;color:#111;flex:0 0 120px;text-align:right}
+.sig{display:grid;grid-template-columns:repeat(4,1fr);gap:7.5px;padding:32px 10.5px 4.5px}
+.sig div{border-top:1.5px solid #333;text-align:center;padding-top:3px;font-weight:bold;color:#1f2f6b;font-size:9px}
+.sig small{display:block;font-weight:normal;color:#555;font-size:6.75px;line-height:1.2}
+.sig em{display:block;font-style:normal;color:#111;font-weight:normal;margin-top:-18px;margin-bottom:9px;min-height:7.5px}
+.foot{background:#1f2f6b;color:#fff;font-size:6.75px;text-align:center;padding:3px 6px;line-height:1.3}
 </style></head><body>
 <div class="top"><div class="l"><img src="${logo}"/><div><h1>SHIPPERS LINK AGENCIES CO., LTD</h1><p>Consolidation | Clearing | Forwarding | Warehousing | Trucking</p><p>Tema Port, Ghana &nbsp; Tel: 0209116560 | 0245525968</p></div></div>
 <div>${v.voucher_type === "petty_cash" ? "<h2>PETTY CASH VOUCHER</h2><small>Petty Cash Disbursement</small>" : "<h2>EXPENSE VOUCHER</h2><small>Operational &amp; Office Expense Disbursement</small>"}</div></div>
