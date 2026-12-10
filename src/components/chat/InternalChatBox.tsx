@@ -25,6 +25,8 @@ import { cn } from "@/lib/utils";
 import { useInternalChat, ChatChannelInfo } from "@/hooks/useInternalChat";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
+import { chatAttachmentPath } from "@/lib/chatAttachments";
 
 interface InternalChatBoxProps {
   isOpen: boolean;
@@ -75,6 +77,23 @@ export function InternalChatBox({ isOpen, onToggle }: InternalChatBoxProps) {
   const { toast } = useToast();
 
   const selectedChannel = channels.find((c) => c.id === activeChannel) || channels[0];
+
+  const attachments = messages.filter(msg => msg.file_url).map(msg => msg.file_url!);
+  const { data: attachmentUrls = {} } = useQuery({
+    queryKey: ["private-chat-attachments", currentUserId, attachments],
+    enabled: !!currentUserId && isOpen && attachments.length > 0,
+    staleTime: 45 * 60 * 1000,
+    refetchInterval: 45 * 60 * 1000,
+    queryFn: async () => {
+      const entries = await Promise.all(attachments.map(async value => {
+        const path = chatAttachmentPath(value, import.meta.env.VITE_SUPABASE_URL);
+        if (!path) return [value, null] as const;
+        const { data, error } = await supabase.storage.from("chat-attachments").createSignedUrl(path, 3600);
+        return [value, error ? null : data?.signedUrl ?? null] as const;
+      }));
+      return Object.fromEntries(entries) as Record<string, string | null>;
+    },
+  });
 
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -128,7 +147,7 @@ export function InternalChatBox({ isOpen, onToggle }: InternalChatBoxProps) {
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || !currentUserId) return;
 
     if (file.size > 10 * 1024 * 1024) {
       toast({ title: "File too large", description: "Maximum file size is 10MB", variant: "destructive" });
@@ -138,7 +157,7 @@ export function InternalChatBox({ isOpen, onToggle }: InternalChatBoxProps) {
     setUploading(true);
     try {
       const fileExt = file.name.split(".").pop();
-      const filePath = `chat/${activeChannel}/${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
+      const filePath = `${currentUserId}/chat/${activeChannel}/${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from("chat-attachments")
@@ -146,11 +165,7 @@ export function InternalChatBox({ isOpen, onToggle }: InternalChatBoxProps) {
 
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = supabase.storage
-        .from("chat-attachments")
-        .getPublicUrl(filePath);
-
-      await sendFileMessage(file.name, urlData.publicUrl);
+      await sendFileMessage(file.name, filePath);
     } catch (err: any) {
       console.error("Upload error:", err);
       toast({ title: "Upload failed", description: err.message, variant: "destructive" });
@@ -179,6 +194,7 @@ export function InternalChatBox({ isOpen, onToggle }: InternalChatBoxProps) {
     return (
       <Button
         onClick={onToggle}
+        aria-label="Open SLAC Messenger"
         className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg bg-primary hover:bg-primary/90 z-50"
       >
         <MessageCircle className="h-6 w-6" />
@@ -315,16 +331,16 @@ export function InternalChatBox({ isOpen, onToggle }: InternalChatBoxProps) {
                   ) : (
                     <>
                       {msg.message && <p className="text-sm text-foreground/90 break-words">{msg.message}</p>}
-                      {msg.file_url && (
+                      {msg.file_url && attachmentUrls[msg.file_url] && (
                         <a
-                          href={msg.file_url}
+                          href={attachmentUrls[msg.file_url]!}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="mt-1 inline-block"
                         >
                           {msg.file_name && isImageFile(msg.file_name) ? (
                             <img
-                              src={msg.file_url}
+                              src={attachmentUrls[msg.file_url]!}
                               alt={msg.file_name}
                               className="max-w-[200px] max-h-[150px] rounded-md border border-border object-cover"
                             />
@@ -338,6 +354,7 @@ export function InternalChatBox({ isOpen, onToggle }: InternalChatBoxProps) {
                           )}
                         </a>
                       )}
+                      {msg.file_url && !attachmentUrls[msg.file_url] && <p className="text-xs text-muted-foreground">Attachment unavailable or loading.</p>}
                     </>
                   )}
 
@@ -402,6 +419,7 @@ export function InternalChatBox({ isOpen, onToggle }: InternalChatBoxProps) {
             variant="ghost"
             className="h-9 w-9 flex-shrink-0 text-muted-foreground hover:text-foreground"
             onClick={() => fileInputRef.current?.click()}
+            aria-label="Attach file"
             disabled={uploading}
           >
             {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}

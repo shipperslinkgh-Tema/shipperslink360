@@ -1,5 +1,9 @@
 # HR management rollout
 
+## Selected security fixes
+- [x] Enable known-leaked password protection and tighten the eight selected record/file policies.
+- [x] Verify selected fixes, private chat compatibility and update their scan status. Basic security recheck passed; real-session checks blocked forged records and foreign uploads, opened a private chat file, and removed test data.
+
 - [x] Phase 1 implementation: employee records linked to existing accounts, attendance including field duty, leave requests and balances, secure approvals, audit trail, automated rules tests and user documentation.
 - [ ] Phase 1 real-record workflow verification. Blocker: no employee records or confirmed employment dates/entitlements supplied; do not invent HR records. Signed-in screens, account selectors and unlinked-account rejection were verified; save/clock/approval flows require actual employee data.
 - [ ] Phase 2: linked consignment/trip assignments, recruitment, onboarding/exit workflows, private HR documents and configurable approvals. Blocker: Phase 1 must be verified first as required by the brief.
