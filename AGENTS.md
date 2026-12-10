@@ -1,5 +1,6 @@
 # Architecture rules
 
+- Voucher print styles specify paper dimensions in millimetres rather than a named paper size so browsers consistently honor the selected format.
 - HR uses the existing staff authentication and `/hr` workspace; self-service is available to staff while elevated access is enforced by database policies and RPCs, not navigation visibility.
 - Keep HR permissions in `hr_access`, separate from identity profiles and existing operational roles, so HR delegation does not grant logistics or finance privileges.
 - Employee records link existing staff accounts without creating new login identities, and future workforce assignments must reference existing operational records.

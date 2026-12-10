@@ -49,7 +49,7 @@ export function printExpenseVoucher(v: any, names: { preparedBy?: string; checke
   const rows = [...items, ...Array(Math.max(0, 6 - items.length)).fill(null)];
   const box = (on: boolean, label: string) => `<span class="cb"><i>${on ? "✓" : ""}</i>${label}</span>`;
   const html = `<!doctype html><html><head><title>${esc(v.voucher_no ?? "Expense Voucher")}</title><style>
-@page{size:A6;margin:4mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:105mm 148mm;margin:4mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:Arial,sans-serif;font-size:6.5px;color:#111;margin:0}
 .top{background:#1f2f6b;color:#fff;padding:5px 7px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #c9a24a;gap:6px}
 .top .l{display:flex;gap:5px;align-items:center;min-width:0}
